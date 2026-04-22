@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pre-Order Form</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms {
+      width: 10%;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Science Project Pre-Order</h2>
+
+  <!-- Error Message Area -->
+  <div id="errorMsg" class="error"></div>
+
+  <form onsubmit="return handleOrder()">
+    
+    <p>HydraSafe is a convenient, portable water bottle that allows you to inspect the quality of water. Its design is modern, transparent, and has fully replaceable and modifiable parts. 
+        HydraSafe utilizes two main sensors, a pH sensor and TDS sensor, and the data is displayed on a built-in digital screen. It gives the user a sound cue and alert based on the liquid's
+         safeness to drink, making it clear to the user whether the water is optimal to consume or not.</p>
+
+    <label>Name:</label>
+    <input type="text" id="name">
+
+    <label>Product:</label>
+    <select id="variant">
+      <option value="">Select</option>
+      <option value="value1"> Small - 750 mL (₱1000)</option>
+      <option value="value2"> Regular - 1000 mL (₱1250)</option>
+      <option value="value3"> Large - 1500 mL (₱1750)</option>
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity">
+
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+    <br><br>
+
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+
+  </form>
+</div>
+
+<script>
+
+  function setCookie(name, value, maxAge) {
+    let expires = "";
+    if (maxAge) {
+      let date = new Date();
+      date.setTime(date.getTime() + maxAge * 1000);
+      expires = "; expires=" + date.toUTCString();
+    }
+    document.cookie = name + "=" + value + expires + "; path=/";
+  }
+
+  function getCookie(name) {
+    let nameCK = name + "=";
+    let carr = document.cookie.split(';');
+    for (let i = 0; i < carr.length; i++) {
+      let c = carr[i];
+      while (c.charAt(0) == ' ') c = c.substring(1, c.length);
+      if (c.indexOf(nameCK) == 0) return c.substring(nameCK.length, c.length);
+    }
+    return null;
+  }
+
+  function deleteCookie(name) {
+    document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+  }
+
+  function validateForm() {
+    let errors = [];
+    let name = document.getElementById("name").value.trim();
+    let variant = document.getElementById("variant").value;
+    let quantity = parseInt(document.getElementById("quantity").value);
+    let pickup = document.getElementById("pickup").value;
+    let address = document.getElementById("address").value.trim();
+    let terms = document.getElementById("terms").checked;
+
+    if (!name) errors.push("customer name");
+    if (!variant) errors.push("product");
+    if (!quantity || quantity <= 0) errors.push("quantity (must be greater than 0)");
+    if (!pickup) errors.push("pickup method");
+    if (pickup === "Delivery" && !address) errors.push("address (required for delivery)");
+    if (!terms) errors.push("terms must be accepted");
+
+    if (errors.length > 0) {
+      document.getElementById("errorMsg").innerHTML = "The following fields cannot be empty: " + errors.join(", ");
+      return false;
+    }
+    return true;
+  }
+
+  function handleOrder() {
+    document.getElementById("errorMsg").innerHTML = "";
+
+    if (!validateForm()) {
+      return false;
+    }
+
+    let name = document.getElementById("name").value.trim();
+    let variant = document.getElementById("variant").value;
+    let quantity = document.getElementById("quantity").value;
+    let pickup = document.getElementById("pickup").value;
+    let address = document.getElementById("address").value.trim();
+
+    setCookie("name", name, 30 * 24 * 60 * 60);
+    localStorage.setItem("variant", variant);
+    localStorage.setItem("quantity", quantity);
+    localStorage.setItem("pickup", pickup);
+    localStorage.setItem("address", address);
+
+    window.location.href = "summary.html";
+
+    return false;
+  }
+
+  function loadPreviousOrder() {
+    document.getElementById("errorMsg").innerHTML = "";
+
+    let name = getCookie("name");
+    let variant = localStorage.getItem("variant");
+    let quantity = localStorage.getItem("quantity");
+    let pickup = localStorage.getItem("pickup");
+    let address = localStorage.getItem("address");
+
+    if (!name && !variant && !quantity && !pickup && !address) {
+      document.getElementById("errorMsg").innerHTML = "No previous order data";
+      return;
+    }
+
+    if (name) document.getElementById("name").value = name;
+    if (variant) document.getElementById("variant").value = variant;
+    if (quantity) document.getElementById("quantity").value = quantity;
+    if (pickup) document.getElementById("pickup").value = pickup;
+    if (address) document.getElementById("address").value = address;
+  }
+
+</script>
+
+</body>
+</html>
